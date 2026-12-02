@@ -16,10 +16,18 @@ function openMediaDb(): Promise<IDBDatabase> {
   })
 }
 
+const MAX_IMAGE_FILE_BYTES = 20 * 1024 * 1024 // 20MB
+
 /**
  * Compresses an uploaded image file so IndexedDB storage remains fast and lightweight.
  */
 export async function compressImageFile(file: File, maxDimension = 1920): Promise<Blob> {
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+    throw new Error('지원하지 않는 이미지 형식입니다. (PNG, JPG, WebP 등만 가능)')
+  }
+  if (file.size > MAX_IMAGE_FILE_BYTES) {
+    throw new Error('이미지 파일 크기는 20MB 이하만 업로드할 수 있습니다.')
+  }
   return new Promise((resolve, reject) => {
     const objectUrl = URL.createObjectURL(file)
     const img = new Image()

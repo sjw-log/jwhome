@@ -18,6 +18,7 @@ import type {
   TodoItem,
   WorkspaceProfile,
 } from '../types/desk'
+import { sanitizeHttpUrl } from '../utils/security'
 
 interface CommandPaletteProps {
   open: boolean
@@ -85,7 +86,10 @@ export function CommandPalette({
       keywords: `${bm.label} ${bm.folder} ${bm.url}`,
       kind: 'bookmark',
       run: () => {
-        window.open(bm.url, openLinksInNewTab ? '_blank' : '_self', 'noopener,noreferrer')
+        const safeUrl = sanitizeHttpUrl(bm.url)
+        if (safeUrl) {
+          window.open(safeUrl, openLinksInNewTab ? '_blank' : '_self', 'noopener,noreferrer')
+        }
         onClose()
       },
     }))

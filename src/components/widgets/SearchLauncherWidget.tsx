@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ExternalLink, Pencil, Plus, Search, Star, Trash2 } from 'lucide-react'
 import { SEARCH_ENGINES } from '../../data/defaultDesk'
 import type { BookmarkItem, SearchEngineId } from '../../types/desk'
+import { sanitizeHttpUrl } from '../../utils/security'
 
 interface SearchLauncherWidgetProps {
   searchEngine: SearchEngineId
@@ -18,13 +19,6 @@ interface SearchLauncherWidgetProps {
 }
 
 const ICON_CHOICES = ['🔍', '🌿', '💻', '📝', '✨', '▶️', '📚', '☕', '📌', '🌐']
-
-function normalizeUrl(rawUrl: string): string {
-  const trimmed = rawUrl.trim()
-  if (!trimmed) return ''
-  if (/^https?:\/\//i.test(trimmed)) return trimmed
-  return `https://${trimmed}`
-}
 
 export function SearchLauncherWidget({
   searchEngine,
@@ -100,7 +94,7 @@ export function SearchLauncherWidget({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault()
-    const normalized = normalizeUrl(url)
+    const normalized = sanitizeHttpUrl(url, true)
     if (!label.trim() || !normalized) return
     onUpsertBookmark({
       id: editingId,
@@ -249,7 +243,7 @@ export function SearchLauncherWidget({
             style={{ backgroundColor: 'var(--bg-input)', borderColor: 'var(--border-soft)' }}
           >
             <a
-              href={bm.url}
+              href={sanitizeHttpUrl(bm.url) ?? '#'}
               target={openLinksInNewTab ? '_blank' : '_self'}
               rel="noopener noreferrer"
               className="flex min-w-0 flex-1 items-center gap-2"

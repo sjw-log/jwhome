@@ -55,6 +55,13 @@ export function SettingsModal({
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (!file) return
+    if (file.size > 5 * 1024 * 1024) {
+      setPendingJson(null)
+      setPreview(null)
+      setStatusMessage('백업 JSON 파일은 5MB 이하만 불러올 수 있습니다.')
+      e.target.value = ''
+      return
+    }
     const reader = new FileReader()
     reader.onload = () => {
       const text = String(reader.result ?? '')

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { DEFAULT_DESK_DATA, LAYOUT_PRESETS } from '../data/defaultDesk'
 import { localDeskStorage } from '../storage/deskStorage'
+import { sanitizeHexColor } from '../utils/security'
 import {
   deleteBackgroundImage,
   loadBackgroundImageUrl,
@@ -45,9 +46,10 @@ export function useDeskStore() {
     root.setAttribute('data-mode', desk.appearance.mode)
     root.setAttribute('data-palette', desk.appearance.palette)
     root.setAttribute('data-font', desk.appearance.font)
-    if (desk.appearance.customAccent) {
-      root.style.setProperty('--accent', desk.appearance.customAccent)
-      root.style.setProperty('--accent-hover', desk.appearance.customAccent)
+    const safeAccent = sanitizeHexColor(desk.appearance.customAccent)
+    if (safeAccent) {
+      root.style.setProperty('--accent', safeAccent)
+      root.style.setProperty('--accent-hover', safeAccent)
     } else {
       root.style.removeProperty('--accent')
       root.style.removeProperty('--accent-hover')

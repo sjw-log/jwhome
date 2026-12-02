@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { ExternalLink, Leaf, Pencil, Plus, Search, Trash2, X } from 'lucide-react'
 import type { DeskProfile, ProjectItem } from '../types/desk'
+import { sanitizeHttpUrl } from '../utils/security'
 
 interface ArchiveModalProps {
   open: boolean
@@ -97,7 +98,7 @@ export function ArchiveModal({
       summary: summary.trim(),
       tags,
       highlights,
-      link: link.trim() || undefined,
+      link: link.trim() ? (sanitizeHttpUrl(link, true) ?? undefined) : undefined,
     })
 
     setShowForm(false)
@@ -345,9 +346,9 @@ export function ArchiveModal({
                   </div>
 
                   <div className="flex items-center gap-1">
-                    {pj.link && (
+                    {pj.link && sanitizeHttpUrl(pj.link) && (
                       <a
-                        href={pj.link}
+                        href={sanitizeHttpUrl(pj.link) ?? '#'}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium transition hover:opacity-80"
