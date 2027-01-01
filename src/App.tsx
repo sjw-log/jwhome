@@ -4,6 +4,8 @@ import { BentoCard } from './components/BentoCard'
 import { CommandPalette } from './components/CommandPalette'
 import { CustomizeDrawer } from './components/CustomizeDrawer'
 import { HeaderBar } from './components/HeaderBar'
+import { PlannerArea } from './components/planner/PlannerArea'
+import { TopNav } from './components/planner/TopNav'
 import { SettingsModal } from './components/SettingsModal'
 import { WidgetLibraryModal } from './components/WidgetLibraryModal'
 import { CalendarWidget } from './components/widgets/CalendarWidget'
@@ -18,6 +20,8 @@ import { StickyNoteWidget } from './components/widgets/StickyNoteWidget'
 import { TodoWidget } from './components/widgets/TodoWidget'
 import { WeatherWidget } from './components/widgets/WeatherWidget'
 import { useDeskStore } from './hooks/useDeskStore'
+import { useRoute } from './hooks/useRoute'
+import { plannerStore } from './planner/store'
 import type { WidgetInstance } from './types/desk'
 
 const GRID_GAP_CLASSES = {
@@ -79,6 +83,10 @@ export function App() {
     applyImportJson,
     resetToDefault,
   } = useDeskStore()
+
+  const route = useRoute()
+
+  useEffect(() => plannerStore.start(), [])
 
   const [isCustomizing, setIsCustomizing] = useState(false)
   const [customizeDrawerOpen, setCustomizeDrawerOpen] = useState(false)
@@ -207,6 +215,9 @@ export function App() {
     }
   }
 
+  const toggleMode = () =>
+    updateAppearance({ mode: desk.appearance.mode === 'light' ? 'dark' : 'light' })
+
   return (
     <div className="desk-backdrop overflow-x-hidden px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
       {backgroundImageUrl && (
@@ -222,132 +233,138 @@ export function App() {
       )}
 
       <div className="relative z-10 mx-auto max-w-7xl">
-        <HeaderBar
-          profile={desk.profile}
-          mode={desk.appearance.mode}
-          isCustomizing={isCustomizing}
-          onToggleMode={() =>
-            updateAppearance({ mode: desk.appearance.mode === 'light' ? 'dark' : 'light' })
-          }
-          onToggleCustomizing={() => setIsCustomizing((prev) => !prev)}
-          onOpenCustomizeDrawer={() => setCustomizeDrawerOpen(true)}
-          onOpenWidgetLibrary={() => setLibraryOpen(true)}
-          onUpdateProfile={updateProfile}
-          onOpenCommand={() => setCommandOpen(true)}
-          onOpenArchive={() => setArchiveOpen(true)}
-          onOpenSettings={() => setSettingsOpen(true)}
-        />
+        <TopNav route={route} mode={desk.appearance.mode} onToggleMode={toggleMode} />
 
-        {storageWarning && (
-          <div
-            className="mb-4 rounded-2xl border px-4 py-2.5 text-xs"
-            style={{
-              backgroundColor: 'var(--warm-soft)',
-              borderColor: 'var(--warm)',
-              color: 'var(--warm)',
-            }}
-          >
-            저장 경고: {storageWarning}
-          </div>
-        )}
+        {route === 'home' ? (
+          <>
+            <HeaderBar
+              profile={desk.profile}
+              mode={desk.appearance.mode}
+              isCustomizing={isCustomizing}
+              onToggleMode={toggleMode}
+              onToggleCustomizing={() => setIsCustomizing((prev) => !prev)}
+              onOpenCustomizeDrawer={() => setCustomizeDrawerOpen(true)}
+              onOpenWidgetLibrary={() => setLibraryOpen(true)}
+              onUpdateProfile={updateProfile}
+              onOpenCommand={() => setCommandOpen(true)}
+              onOpenArchive={() => setArchiveOpen(true)}
+              onOpenSettings={() => setSettingsOpen(true)}
+            />
 
-        {isCustomizing && (
-          <div
-            className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-xs"
-            style={{
-              backgroundColor: 'var(--accent-soft)',
-              borderColor: 'var(--border-strong)',
-              color: 'var(--accent)',
-            }}
-          >
-            <span>
-              <strong>배치 편집 모드:</strong> 카드를 드래그하거나 ←/→ 버튼으로 위치를 옮기고, S/M/L 크기를 바꿔보세요.
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setLibraryOpen(true)}
-                className="rounded-lg border px-3 py-1 font-semibold cursor-pointer"
+            {storageWarning && (
+              <div
+                className="mb-4 rounded-2xl border px-4 py-2.5 text-xs"
                 style={{
-                  backgroundColor: 'rgba(var(--bg-card-rgb), 0.9)',
-                  borderColor: 'var(--border-soft)',
+                  backgroundColor: 'var(--warm-soft)',
+                  borderColor: 'var(--warm)',
+                  color: 'var(--warm)',
                 }}
               >
-                + 위젯 추가
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsCustomizing(false)}
-                className="rounded-lg px-3 py-1 font-semibold cursor-pointer"
-                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+                저장 경고: {storageWarning}
+              </div>
+            )}
+
+            {isCustomizing && (
+              <div
+                className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-3 text-xs"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--accent)',
+                }}
               >
-                편집 완료
-              </button>
-            </div>
-          </div>
+                <span>
+                  <strong>배치 편집 모드:</strong> 카드를 드래그하거나 ←/→ 버튼으로 위치를 옮기고, S/M/L 크기를 바꿔보세요.
+                </span>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setLibraryOpen(true)}
+                    className="rounded-lg border px-3 py-1 font-semibold cursor-pointer"
+                    style={{
+                      backgroundColor: 'rgba(var(--bg-card-rgb), 0.9)',
+                      borderColor: 'var(--border-soft)',
+                    }}
+                  >
+                    + 위젯 추가
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsCustomizing(false)}
+                    className="rounded-lg px-3 py-1 font-semibold cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
+                  >
+                    편집 완료
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <main
+              className={`grid grid-flow-row-dense grid-cols-1 md:grid-cols-2 lg:grid-cols-4 ${
+                GRID_GAP_CLASSES[desk.appearance.gridGap]
+              }`}
+            >
+              {sortedWidgets.map((widget, index) => (
+                <BentoCard
+                  key={widget.id}
+                  widget={widget}
+                  appearance={desk.appearance}
+                  bookmarkFolders={desk.content.bookmarkFolders}
+                  isCustomizing={isCustomizing}
+                  canMovePrev={index > 0}
+                  canMoveNext={index < sortedWidgets.length - 1}
+                  isDragging={dragId === widget.id}
+                  isDragOver={dragOverId === widget.id && dragId !== widget.id}
+                  onDragStart={setDragId}
+                  onDragOver={setDragOverId}
+                  onDrop={(targetId) => {
+                    if (dragId) reorderWidgets(dragId, targetId)
+                    setDragId(null)
+                    setDragOverId(null)
+                  }}
+                  onDragEnd={() => {
+                    setDragId(null)
+                    setDragOverId(null)
+                  }}
+                  onMove={moveWidget}
+                  onSetSize={setWidgetSize}
+                  onToggleVisible={toggleWidgetVisible}
+                  onRemove={removeWidget}
+                  onUpdateWidget={updateWidget}
+                  onUpdateWidgetSettings={updateWidgetSettings}
+                >
+                  {renderWidgetBody(widget)}
+                </BentoCard>
+              ))}
+            </main>
+
+            <footer
+              className="mt-8 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <span>{desk.profile.deskTitle} · 개인용 브라우저 시작 페이지</span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setLibraryOpen(true)}
+                  className="underline-offset-2 hover:underline cursor-pointer"
+                >
+                  위젯 라이브러리
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setArchiveOpen(true)}
+                  className="underline-offset-2 hover:underline cursor-pointer"
+                >
+                  작은 기록함 보기
+                </button>
+              </div>
+            </footer>
+          </>
+        ) : (
+          <PlannerArea key={route} view={route} />
         )}
-
-        <main
-          className={`grid grid-flow-row-dense grid-cols-1 md:grid-cols-2 lg:grid-cols-4 ${
-            GRID_GAP_CLASSES[desk.appearance.gridGap]
-          }`}
-        >
-          {sortedWidgets.map((widget, index) => (
-            <BentoCard
-              key={widget.id}
-              widget={widget}
-              appearance={desk.appearance}
-              bookmarkFolders={desk.content.bookmarkFolders}
-              isCustomizing={isCustomizing}
-              canMovePrev={index > 0}
-              canMoveNext={index < sortedWidgets.length - 1}
-              isDragging={dragId === widget.id}
-              isDragOver={dragOverId === widget.id && dragId !== widget.id}
-              onDragStart={setDragId}
-              onDragOver={setDragOverId}
-              onDrop={(targetId) => {
-                if (dragId) reorderWidgets(dragId, targetId)
-                setDragId(null)
-                setDragOverId(null)
-              }}
-              onDragEnd={() => {
-                setDragId(null)
-                setDragOverId(null)
-              }}
-              onMove={moveWidget}
-              onSetSize={setWidgetSize}
-              onToggleVisible={toggleWidgetVisible}
-              onRemove={removeWidget}
-              onUpdateWidget={updateWidget}
-              onUpdateWidgetSettings={updateWidgetSettings}
-            >
-              {renderWidgetBody(widget)}
-            </BentoCard>
-          ))}
-        </main>
-
-        <footer
-          className="mt-8 flex flex-wrap items-center justify-between gap-2 text-[11px]"
-          style={{ color: 'var(--text-muted)' }}
-        >
-          <span>{desk.profile.deskTitle} · 개인용 브라우저 시작 페이지</span>
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setLibraryOpen(true)}
-              className="underline-offset-2 hover:underline cursor-pointer"
-            >
-              위젯 라이브러리
-            </button>
-            <button
-              type="button"
-              onClick={() => setArchiveOpen(true)}
-              className="underline-offset-2 hover:underline cursor-pointer"
-            >
-              작은 기록함 보기
-            </button>
-          </div>
-        </footer>
       </div>
 
       <CustomizeDrawer

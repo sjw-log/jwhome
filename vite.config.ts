@@ -8,7 +8,7 @@ const PROD_CSP = [
   "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com",
   "font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com data:",
   "img-src 'self' blob: data:",
-  "connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com",
+  "connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://api.github.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
